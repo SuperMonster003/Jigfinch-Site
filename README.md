@@ -1,6 +1,6 @@
 # Jigfinch website
 
-Source of the Jigfinch website: a small static site in plain HTML and CSS. There is no build step, no framework, no analytics, no third-party scripts and no remote fonts.
+Source of the Jigfinch website: a small static site in plain HTML and CSS. There is no build step, no framework, no analytics, no third-party scripts and no remote fonts. The one exception to "everything stays on this site" is the reply form on the Automations page: it is a plain HTML form that posts to Buttondown (an email list service) when the visitor presses send, without any script. The website privacy notice (`site/privacy/website/`) describes it.
 
 ## Layout
 
@@ -31,7 +31,7 @@ node tools/audit_pages.mjs --out build/audit
 node tools/audit_pages.mjs --out build/audit-base --base-path Jigfinch-Site
 ```
 
-- `check_site.py` reads the files: every resource is loaded from the site itself, internal links and anchors resolve, each page has a title, description and viewport, the header and footer are the same on every page, and the only e-mail addresses published are `hello@jigfinch.com` and `support@jigfinch.com`. It lists the remaining placeholders; `--release` fails while any remain.
+- `check_site.py` reads the files: every resource is loaded from the site itself, internal links and anchors resolve, each page has a title, description and viewport, the header and footer are the same on every page, the only e-mail addresses published are `hello@jigfinch.com` and `support@jigfinch.com`, and a `<form>` may post only to an address on its allow list (`ALLOWED_FORM_ACTIONS`). It lists the remaining placeholders; `--release` fails while any remain.
 - `audit_pages.mjs` opens every page in headless Edge or Chrome at desktop and mobile sizes (and in dark mode), saves full-page screenshots, and fails on requests to any other host, failed requests, console errors or horizontal overflow. It needs Node 22 or later and no npm packages. `--base-path` serves the site under a sub-path the way a github.io project site does.
 
 ## Placeholders

@@ -4,6 +4,8 @@
 Checks every HTML, CSS and text file under site/:
   * resources (stylesheets, scripts, images, frames, media, fonts) load only from
     relative paths inside the site, never from another host;
+  * forms post only to the addresses in ALLOWED_FORM_ACTIONS (nothing is sent
+    before the visitor presses submit, but the destination is still reviewed);
   * internal links and #fragments resolve to files and ids that exist;
   * each page declares lang, title, viewport and description;
   * the header and footer match the home page on every page;
@@ -39,6 +41,9 @@ ROOT_LINK_OK = {"404.html"}
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 # The only addresses the site may publish (hello@ for general contact, support@ for app support).
 ALLOWED_EMAILS = {"hello@jigfinch.com", "support@jigfinch.com"}
+# The only external addresses a form may post to: the Buttondown list behind the reply form
+# on the Automations page (plain HTML form, no script from the service; see the privacy notice).
+ALLOWED_FORM_ACTIONS = {"https://buttondown.com/api/emails/embed-subscribe/jigfinch"}
 CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)|@import\s+(['\"])(.*?)\3", re.I)
 
 
@@ -190,6 +195,11 @@ def main() -> int:
         if 'http-equiv="refresh"' in html.lower():
             errors.append(f"{rel}: meta refresh is not allowed")
         for tag, name, value in p.resources:
+            if tag == "form" and value in ALLOWED_FORM_ACTIONS:
+                continue
+            if tag == "form" and is_external(value):
+                errors.append(f"{rel}: <form action> posts to an address that is not on the allow list: {value}")
+                continue
             urls = srcset_urls(value) if name == "srcset" else [value]
             for url in urls:
                 if is_external(url):

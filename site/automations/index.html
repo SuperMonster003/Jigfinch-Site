@@ -67,35 +67,67 @@
         <div class="grid">
           <article class="card">
             <div class="demo-frame" role="img" aria-label="Prototype video placeholder"><span><strong>Prototype video</strong>coming soon</span></div>
+            <span class="status">Prototype</span>
             <h3>Export my saved recipes</h3>
             <p>Collect the recipes you saved in an app into a spreadsheet. The first run exports 12 rows to CSV; running it again adds only new recipes.</p>
           </article>
           <article class="card">
             <div class="demo-frame" role="img" aria-label="Prototype video placeholder"><span><strong>Prototype video</strong>coming soon</span></div>
+            <span class="status">Prototype</span>
             <h3>Tidy a screenshot folder</h3>
             <p>Sort a folder of screenshots and find duplicates. You see a preview of every move before you confirm, and you can undo it.</p>
           </article>
           <article class="card">
             <div class="demo-frame" role="img" aria-label="Prototype video placeholder"><span><strong>Prototype video</strong>coming soon</span></div>
+            <span class="status">Prototype</span>
             <h3>Archive my finished reading</h3>
             <p>Move articles you've finished out of your reading list every Friday at 18:00. If it can't run, it tells you why it skipped.</p>
           </article>
         </div>
+        <p class="note">These are prototypes running on our own sample apps. There is no release date or price yet. Jigfinch is not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p>
       </div>
     </section>
 
     <section class="section" id="feedback" aria-labelledby="feedback-title">
       <div class="wrap">
         <h2 id="feedback-title">Help shape it</h2>
-        <p class="intro">We'd like to hear about one task you repeat on your phone:</p>
-        <ul class="plain-list">
-          <li>What did you last do by hand?</li>
-          <li>Which app did you use?</li>
-          <li>How often do you repeat it?</li>
-          <li>What would tell you the result is correct?</li>
-          <li>May we invite you to test that one routine?</li>
-        </ul>
-        <p class="note">A short reply form will be added here.</p>
+        <p class="intro">Tell us about one task you repeat on your phone. Every question is optional. We need your email so we can reply.</p>
+        <form class="reply-form" action="https://buttondown.com/api/emails/embed-subscribe/jigfinch" method="post" accept-charset="utf-8">
+          <input type="hidden" name="metadata__source" value="automations-landing">
+          <div class="field">
+            <label for="q-task">What did you last do by hand?</label>
+            <textarea id="q-task" name="metadata__last_task" rows="3" maxlength="1000"></textarea>
+          </div>
+          <div class="field">
+            <label for="q-app">Which app did you use?</label>
+            <input id="q-app" name="metadata__app" type="text" maxlength="200" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="q-often">How often do you repeat it?</label>
+            <input id="q-often" name="metadata__frequency" type="text" maxlength="200" autocomplete="off" placeholder="For example: every Friday">
+          </div>
+          <div class="field">
+            <label for="q-correct">What would tell you the result is correct?</label>
+            <textarea id="q-correct" name="metadata__correct_result" rows="3" maxlength="1000"></textarea>
+          </div>
+          <fieldset class="field">
+            <legend>May we invite you to test that one routine?</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="metadata__invite_ok" value="yes"> Yes</label>
+              <label class="choice"><input type="radio" name="metadata__invite_ok" value="not now"> Not now</label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="q-email">Your email</label>
+            <input id="q-email" name="email" type="email" required maxlength="254" autocomplete="email">
+          </div>
+          <p class="form-note">Your email and answers are stored by Buttondown, an email service in the United States. You'll get a confirmation email first, and updates only if you confirm. You can unsubscribe from any email or ask us to delete your answers: see the <a href="../privacy/website/">website privacy notice</a>.</p>
+          <div class="form-actions">
+            <button class="button" type="submit">Send my answers</button>
+            <span class="hint">After sending, you'll finish on a buttondown.com page.</span>
+          </div>
+        </form>
+        <p class="note">Prefer email? Send your answers to <a href="mailto:hello@jigfinch.com">hello@jigfinch.com</a>.</p>
       </div>
     </section>
   </main>
@@ -122,6 +154,7 @@
         <h2 id="f-legal">Legal</h2>
         <ul>
           <li><a href="../privacy/alarm/">Privacy policy: Jigfinch Alarm</a></li>
+          <li><a href="../privacy/website/">Privacy notice: this website</a></li>
           <li>&copy; 2026 Jigfinch</li>
         </ul>
       </section>
