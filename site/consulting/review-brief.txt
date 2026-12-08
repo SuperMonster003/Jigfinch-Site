@@ -2,6 +2,7 @@ Android engineering review: brief
 
 Fill in what you can and leave the rest blank. Remove personal data,
 passwords, tokens and anything else you can't share before sending.
+Send the completed brief to hello@jigfinch.com.
 
 Team and product:
 

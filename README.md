@@ -31,12 +31,14 @@ node tools/audit_pages.mjs --out build/audit
 node tools/audit_pages.mjs --out build/audit-base --base-path Jigfinch-Site
 ```
 
-- `check_site.py` reads the files: every resource is loaded from the site itself, internal links and anchors resolve, each page has a title, description and viewport, the header and footer are the same on every page, and no e-mail address is published. It lists the remaining placeholders; `--release` fails while any remain.
+- `check_site.py` reads the files: every resource is loaded from the site itself, internal links and anchors resolve, each page has a title, description and viewport, the header and footer are the same on every page, and the only e-mail addresses published are `hello@jigfinch.com` and `support@jigfinch.com`. It lists the remaining placeholders; `--release` fails while any remain.
 - `audit_pages.mjs` opens every page in headless Edge or Chrome at desktop and mobile sizes (and in dark mode), saves full-page screenshots, and fails on requests to any other host, failed requests, console errors or horizontal overflow. It needs Node 22 or later and no npm packages. `--base-path` serves the site under a sub-path the way a github.io project site does.
 
 ## Placeholders
 
-The footer's legal business name, registered address and contact e-mail, and the privacy policy's effective date, are placeholders (`data-placeholder="..."`) to be filled in by the site owner before the site is linked from Google Play.
+The footer's legal business name and registered address, and the privacy policy's effective date, are placeholders (`data-placeholder="..."`) to be filled in by the site owner before the site is linked from Google Play.
+
+Contact addresses: `hello@jigfinch.com` in the footer and on the consulting pages, `support@jigfinch.com` where the privacy policy, the Play listing and in-app feedback need a support contact.
 
 ## Deployment
 

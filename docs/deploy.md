@@ -1,6 +1,6 @@
 # Deploying the Jigfinch website
 
-The site is published with GitHub Pages from the repository `SuperMonster003/Jigfinch-Site`. A GitHub Actions workflow (`.github/workflows/pages.yml`) uploads the `site/` folder on every push to `main`. The domain `jigfinch.com` is registered at Namecheap and uses Namecheap's own DNS (BasicDNS).
+The site is published with GitHub Pages from the repository `SuperMonster003/Jigfinch-Site`. A GitHub Actions workflow (`.github/workflows/pages.yml`) uploads the `site/` folder on every push to `main`. The domain `jigfinch.com` is registered at Namecheap and uses Namecheap's own DNS (BasicDNS). E-mail for the domain (`hello@` and `support@`) is Namecheap Private Email. Its records live in the same DNS zone and must stay as they are while the website records are added.
 
 Each step says who does it: **owner** means the account owner (GitHub, Namecheap, Google Search Console sign-ins); **repo** means anyone with push access and the `gh` CLI.
 
@@ -10,7 +10,7 @@ Official sources for every step are listed at the end. They were checked on 2026
 
 1. Publish at the github.io address (repo).
 2. Verify `jigfinch.com` for the GitHub account (owner).
-3. Add the DNS records at Namecheap (owner).
+3. Add the website records at Namecheap and keep the mail records (owner).
 4. Check the records with DNS over HTTPS (repo).
 5. Set the custom domain and turn on HTTPS (repo).
 6. Verify the domain in Google Search Console (owner).
@@ -68,11 +68,11 @@ curl -s -H "accept: application/dns-json" "https://cloudflare-dns.com/dns-query?
 
 The `Answer` array contains the value GitHub showed. On GitHub the domain is marked as verified.
 
-## 3. Add the DNS records at Namecheap (owner)
+## 3. Add the website records at Namecheap and keep the mail records (owner)
 
 1. Sign in to Namecheap. Open **Domain List** and click **Manage** next to `jigfinch.com`.
 2. On the **Domain** tab, check that **Nameservers** is set to **Namecheap BasicDNS**.
-3. Open the **Advanced DNS** tab. Under **Host Records**, delete the records Namecheap creates for a new domain: the **CNAME** record for `www` that points to a parking page, and any **URL Redirect Record** for `@`. Leave other records (for example mail records) alone.
+3. Open the **Advanced DNS** tab. Under **Host Records**, delete only the parking records Namecheap creates for a new domain: the **CNAME Record** for `www` that points to `parkingpage.namecheap.com`, and any **URL Redirect Record** or **A Record** for `@` that points to Namecheap. These make `jigfinch.com` resolve to a Namecheap parking address, such as the `162.255.119.163` seen on 2026-12-08. Change nothing else: see "Keep the mail records" below.
 4. Click **Add New Record** for each row below, then click **Save All Changes**. TTL can stay at **Automatic**.
 
 | Type | Host | Value |
@@ -96,6 +96,24 @@ Notes:
 - The AAAA records are optional, but they let IPv6 visitors reach the site directly.
 - Namecheap says new records usually take effect within about 30 minutes. GitHub allows up to 24 hours.
 
+### Keep the mail records
+
+- Use A and AAAA records for `@`, never a **CNAME Record**. A CNAME can't share its name with any other record, so a CNAME at `@` would clash with the MX and TXT records there and stop mail for the domain.
+- Leave the **Mail Settings** section as it is, set to **Private Email**. Choosing that option set up the domain's MX and SPF records; don't switch it to another option.
+- Don't edit or delete these records, wherever the page lists them:
+
+| Type | Host | Value |
+| --- | --- | --- |
+| MX Record | `@` | `mx1.privateemail.com`, priority 10 |
+| MX Record | `@` | `mx2.privateemail.com`, priority 10 |
+| TXT Record | `@` | `v=spf1 include:spf.privateemail.com ~all` (SPF) |
+| TXT Record | `privateemail._domainkey` | the DKIM key generated in the Namecheap account |
+| TXT Record | `_dmarc` | `v=DMARC1; p=none;` |
+
+- The TXT record for Google (step 6) also has the host `@`. That is fine next to the SPF record. What breaks mail is a second SPF record: keep exactly one TXT value that starts with `v=spf1`.
+- If the `_dmarc` record is missing, add it: **TXT Record**, host `_dmarc`, value `v=DMARC1; p=none;`. A domain has only one DMARC record, so edit an existing one instead of adding another. `p=none` asks receivers to take no action on mail that fails the checks. Namecheap recommends moving to `p=quarantine` or `p=reject` later; `p=reject` can block legitimate mail sent through other services or forwarding.
+- If the DKIM record is missing, generate it in the Namecheap account and add it under the host Namecheap shows (`privateemail._domainkey`; Private Email subscriptions bought before 2 June 2026 use `default._domainkey`).
+
 ## 4. Check the records with DNS over HTTPS (repo)
 
 Use Cloudflare's DNS-over-HTTPS JSON endpoint. Some local networks filter or rewrite DNS answers, so a local `nslookup` can show nothing even when the records exist.
@@ -107,6 +125,17 @@ curl -s -H "accept: application/dns-json" "https://cloudflare-dns.com/dns-query?
 ```
 
 **Check:** `"Status": 0`. The A answer lists exactly the four `185.199.108-111.153` addresses, the AAAA answer lists the four `2606:50c0:800x::153` addresses, and the CNAME answer is `supermonster003.github.io.`. Any other address, such as a Namecheap parking address, means a default record is still there.
+
+Then check that the mail records are unchanged:
+
+```
+curl -s -H "accept: application/dns-json" "https://cloudflare-dns.com/dns-query?name=jigfinch.com&type=MX"
+curl -s -H "accept: application/dns-json" "https://cloudflare-dns.com/dns-query?name=jigfinch.com&type=TXT"
+curl -s -H "accept: application/dns-json" "https://cloudflare-dns.com/dns-query?name=privateemail._domainkey.jigfinch.com&type=TXT"
+curl -s -H "accept: application/dns-json" "https://cloudflare-dns.com/dns-query?name=_dmarc.jigfinch.com&type=TXT"
+```
+
+**Check:** the MX answer lists `mx1.privateemail.com.` and `mx2.privateemail.com.`; the TXT answer for `jigfinch.com` has exactly one `v=spf1` value; the DKIM answer starts with `v=DKIM1`; the DMARC answer starts with `v=DMARC1`.
 
 ## 5. Set the custom domain and turn on HTTPS (repo)
 
@@ -144,7 +173,7 @@ Then repeat the browser audit against the live site, page by page, or open each 
 
 ## 6. Verify the domain in Google Search Console (owner)
 
-1. Open Google Search Console and add a property. Choose **Domain** (not **URL prefix**) and enter `jigfinch.com`. A Domain property covers `https://`, `http://`, `www` and every other subdomain.
+1. Sign in to Google Search Console with the Google account set up for Jigfinch, not a personal account, so the verified property stays with the company. Add a property. Choose **Domain** (not **URL prefix**) and enter `jigfinch.com`. A Domain property covers `https://`, `http://`, `www` and every other subdomain.
 2. Search Console shows a TXT record value that starts with `google-site-verification=`. Copy it.
 3. At Namecheap, add a **TXT Record** with host `@` and that value (see the table in step 3), then **Save All Changes**.
 4. Back in Search Console, click **Verify**. If it fails, wait and try again: Google says some providers take up to two or three days to serve a new record.
@@ -163,7 +192,7 @@ The verified site is what Google Play's organization verification checks, so do 
 
 ## 7. Fill in the placeholders (owner)
 
-Before linking the site from Google Play, replace every `data-placeholder` element: the legal business name, registered address and contact e-mail in the footer of every page, the contact e-mail on the consulting pages, and the effective date of the privacy policy. Then run:
+Before linking the site from Google Play, replace every `data-placeholder` element: the legal business name and registered address in the footer of every page, and the effective date of the privacy policy. The contact addresses are already filled in: `hello@jigfinch.com` in the footer and on the consulting pages, `support@jigfinch.com` in the privacy policy. Then run:
 
 ```
 python tools/check_site.py --release
@@ -178,4 +207,7 @@ It fails while any placeholder remains.
 - GitHub REST API, "GitHub Pages": <https://docs.github.com/en/rest/pages/pages> (`build_type`, `cname`, `https_enforced`).
 - Google Search Console Help, "Verify your site ownership": <https://support.google.com/webmasters/answer/9008080> (Domain property, DNS TXT record, keep the record).
 - Namecheap Knowledgebase, "How do I link my domain to GitHub Pages": <https://www.namecheap.com/support/knowledgebase/article.aspx/9645/2208/how-do-i-link-my-domain-to-github-pages/> (Advanced DNS records, conflicting default records, about 30 minutes to take effect).
+- Namecheap Knowledgebase, "How to set up Namecheap Private Email DNS records for domains on Namecheap Basic/Premium nameservers": <https://www.namecheap.com/support/knowledgebase/article.aspx/1338/2176/how-to-set-up-namecheap-private-email-dns-records-for-domains-on-namecheap-basicpremium-nameservers/> (Mail Settings set to Private Email, MX and SPF values, DKIM host names, only one SPF record).
+- Namecheap Knowledgebase, "How to set up a DMARC record for Private Email": <https://www.namecheap.com/support/knowledgebase/article.aspx/10846/2176/how-to-set-up-a-dmarc-record-for-private-email/> (`_dmarc` TXT record, one record per domain, policy choices).
+- RFC 1034, section 3.6.2: <https://www.rfc-editor.org/rfc/rfc1034#section-3.6.2> (a name with a CNAME record has no other data, so the apex can't be a CNAME while it holds MX and TXT records).
 - Cloudflare, DNS over HTTPS JSON API: <https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/>.

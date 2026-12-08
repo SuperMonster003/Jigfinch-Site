@@ -37,6 +37,8 @@ RESOURCE_ATTRS = {
 # Pages that are allowed to use a root-relative link (served at any depth).
 ROOT_LINK_OK = {"404.html"}
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+# The only addresses the site may publish (hello@ for general contact, support@ for app support).
+ALLOWED_EMAILS = {"hello@jigfinch.com", "support@jigfinch.com"}
 CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)|@import\s+(['\"])(.*?)\3", re.I)
 
 
@@ -201,8 +203,12 @@ def main() -> int:
                 if target is None or not target.exists():
                     errors.append(f"{rel}: <{tag} {name}> points to a missing file: {url}")
         for url in p.anchors:
-            if url.startswith(("mailto:", "tel:")):
-                errors.append(f"{rel}: contact link {url!r} must stay a placeholder until the maintainer fills it in")
+            if url.startswith("mailto:"):
+                if url[len("mailto:"):] not in ALLOWED_EMAILS:
+                    errors.append(f"{rel}: mailto link to an address that is not on the allow list: {url!r}")
+                continue
+            if url.startswith("tel:"):
+                errors.append(f"{rel}: phone link {url!r} is not allowed")
                 continue
             if is_external(url):
                 external_links.add(url)
@@ -241,7 +247,8 @@ def main() -> int:
         if f.suffix.lower() in (".html", ".css", ".txt", ".svg", ".xml", ".json", ".md"):
             text = f.read_text(encoding="utf-8", errors="replace")
             for m in EMAIL_RE.finditer(text):
-                errors.append(f"{rel}: e-mail address in a published file: {m.group(0)}")
+                if m.group(0) not in ALLOWED_EMAILS:
+                    errors.append(f"{rel}: e-mail address that is not on the allow list: {m.group(0)}")
             if any(ord(ch) > 127 for ch in text):
                 bad = sorted({ch for ch in text if ord(ch) > 127})
                 errors.append(f"{rel}: non-ASCII characters {bad!r} (use HTML entities or ASCII)")

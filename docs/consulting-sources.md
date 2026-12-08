@@ -69,4 +69,4 @@ The scope of a review (one issue, one working day, one reproduction report and t
 
 ## Not on the pages
 
-The pages use only the GitHub name SuperMonster003. They contain no real name, location, client names or prices. The contact e-mail is a placeholder (`data-placeholder="contact-email"`), filled in by the site owner.
+The pages use only the GitHub name SuperMonster003. They contain no real name, location, client names or prices. The only contact is the company address `hello@jigfinch.com`.
