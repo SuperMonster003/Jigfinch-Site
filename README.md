@@ -8,7 +8,7 @@ Source of the Jigfinch website: a small static site in plain HTML and CSS. There
 | --- | --- |
 | `site/` | The published site. Only this folder is deployed. |
 | `site/assets/` | Shared stylesheet, logo and app icons. |
-| `brand/` | Brand assets: app icons (vector sources, Android resources, exports), store graphics and the color and type conventions. Not published on the site. |
+| `brand/` | Brand assets: app icons (vector sources, Android resources, exports), store graphics and the color and type conventions ([brand/BRAND.md](brand/BRAND.md)). Not published on the site. |
 | `docs/` | Deployment notes and the sources behind the consulting page. |
 | `tools/` | Checks for the site. |
 | `.github/workflows/pages.yml` | Deploys `site/` to GitHub Pages on every push to `main`. |
