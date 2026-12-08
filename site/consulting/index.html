@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Android automation consulting - Jigfinch</title>
-  <meta name="description" content="One-day engineering reviews for teams that automate real Android devices.">
+  <meta name="description" content="One-day reviews of Android automation problems on real devices: one issue, one working day, one reproduction report and the next test to run.">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="stylesheet" href="../assets/site.css">
@@ -25,11 +25,109 @@
   </header>
 
   <main id="main">
-    <section class="section" aria-labelledby="title">
-      <div class="wrap prose">
-        <span class="eyebrow">Consulting</span>
-        <h1 id="title">Android automation consulting</h1>
-        <p>Details coming soon.</p>
+    <section class="hero hero-dark" aria-labelledby="title">
+      <div class="wrap">
+        <span class="eyebrow">Consulting &middot; SuperMonster003</span>
+        <h1 id="title">Android automation on real devices.</h1>
+        <p class="lead">I'm SuperMonster003. For five years I maintained AutoJs6, an open-source JavaScript automation environment for Android, up to its final release in December 2026. I help teams find out why an automated workflow stops on one particular phone, and leave them with a check they can run on the next release.</p>
+        <div class="actions">
+          <a class="button" href="#brief">Scope a one-day review</a>
+          <a href="resume/">Read the one-page resume</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="review" aria-labelledby="review-title">
+      <div class="wrap">
+        <h2 id="review-title">One issue. One working day. One reproduction report.</h2>
+        <p class="intro">Each review covers a single problem. At the end of the day you receive a written reproduction report and the next test to run.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>What you send</h3>
+            <ul class="plain-list">
+              <li>An app or workflow you have the right to test</li>
+              <li>The affected phone, its Android version and the app build</li>
+              <li>What you expected to happen, and what you observed</li>
+              <li>Redacted screenshots, logs or traces you can share</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>What you get</h3>
+            <ul class="plain-list">
+              <li>The shortest steps that reproduce the problem, and the conditions it depends on</li>
+              <li>The evidence: settings, screen captures, node trees or logs, and where two runs differ</li>
+              <li>The next test your team can run to confirm a fix</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>If it doesn't reproduce</h3>
+            <p>Some problems need a device or data that can't be reached within the day. You still receive the tests that were run, what they ruled out, and the evidence that is still missing.</p>
+          </article>
+        </div>
+        <p class="note">I reserve up to one day per week for consulting. Fees are agreed before work starts, once the scope is clear.</p>
+      </div>
+    </section>
+
+    <section class="section" id="reviews" aria-labelledby="reviews-title">
+      <div class="wrap">
+        <h2 id="reviews-title">What I review</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Device compatibility</h3>
+            <p>A button is visible on two phones, but the test finds it on only one. I compare the device settings, screen captures and node trees, then document the differences and a repeatable check for your team.</p>
+          </article>
+          <article class="card">
+            <h3>Background limits and accessibility</h3>
+            <p>A workflow runs until the screen turns off, or an accessibility service switches itself off on one vendor's system. I check the battery, auto-launch and background settings involved and the state of the service, and write down what the user or the app has to change.</p>
+          </article>
+          <article class="card">
+            <h3>On-device tools for AI assistants</h3>
+            <p>I review one Android tool call end to end. You receive a written account of the permissions it needs, the data it returns, and how the client should handle a timeout, a missing capability or a cancelled action.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <h2 id="work-title">Selected open-source work</h2>
+        <div class="grid grid-2">
+          <article class="card">
+            <h3>AutoJs6</h3>
+            <p>A JavaScript automation environment for Android, developed from Auto.js. I maintained it from its first release, 6.0.0, in December 2021 to its final release, 6.8.1, in December 2026. Recent work includes an accessibility service manager with self-checks and diagnostics, layout analysis that saves node trees for offline inspection and copies selectors, and messages that name the setting to allow when vivo, ColorOS or Flyme blocks a plugin connection in the background.</p>
+            <a class="more" href="https://github.com/SuperMonster003/AutoJs6">AutoJs6 on GitHub</a>
+          </article>
+          <article class="card">
+            <h3>AutoJs6 MCP Server</h3>
+            <p>An Android plugin that turns a phone running AutoJs6 into a Model Context Protocol server. AI agents on a computer connect over USB or Wi-Fi to run scripts, read the accessibility node tree, tap and type, and take screenshots. Access needs a rotating token and a pairing confirmation on the phone, and text recognition runs on the phone, so images don't leave it.</p>
+            <a class="more" href="https://github.com/SuperMonster003/AutoJs6-Plugin-MCP-Server">Read the MCP Server documentation</a>
+          </article>
+          <article class="card">
+            <h3>AutoJs6 MCP Bridge</h3>
+            <p>A command-line bridge from stdio to Streamable HTTP, for MCP clients that can only start local servers. It adds no tools or permissions: the plugin's token and the pairing on the phone still apply.</p>
+            <a class="more" href="https://github.com/SuperMonster003/AutoJs6-MCP-Bridge">View the bridge</a>
+          </article>
+          <article class="card">
+            <h3>AutoJs6 VS Code extension</h3>
+            <p>Connects VS Code to phones running AutoJs6: run and stop scripts, follow the log, move files, and debug scripts on the device with breakpoints. Maintained since 2021 as a fork of the original Auto.js extension.</p>
+            <a class="more" href="https://github.com/SuperMonster003/AutoJs6-VSCode-Extension">View the editor extension</a>
+          </article>
+        </div>
+        <p class="note">These projects are no longer maintained as of December 2026. Their source code stays public on GitHub.</p>
+      </div>
+    </section>
+
+    <section class="section" id="brief" aria-labelledby="brief-title">
+      <div class="wrap">
+        <div class="callout">
+          <h2 id="brief-title">Scope a one-day review</h2>
+          <p>Start with one workflow: the affected phone and Android version, what you expected to happen, and what you observed. A redacted example is enough for a first conversation.</p>
+          <p>Send the brief to <span class="placeholder" data-placeholder="contact-email">[Contact email]</span>.</p>
+          <div class="actions">
+            <a class="button" href="review-brief.txt" download>Download the review brief (.txt)</a>
+            <a href="resume/">One-page resume</a>
+          </div>
+        </div>
       </div>
     </section>
   </main>

@@ -1,0 +1,22 @@
+Android engineering review: brief
+
+Fill in what you can and leave the rest blank. Remove personal data,
+passwords, tokens and anything else you can't share before sending.
+
+Team and product:
+
+Workflow or tool call:
+
+Affected device, Android version and app build:
+
+Comparison device or last working build:
+
+Shortest steps to reproduce:
+
+Expected result:
+
+Observed result:
+
+Redacted screenshot or trace you can share:
+
+Decision you need to make:

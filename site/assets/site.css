@@ -167,8 +167,46 @@ main { display: block; }
 .site-footer address { font-style: normal; }
 .placeholder { background: var(--chip); border-radius: 0.25rem; padding: 0 0.25rem; font-family: var(--mono); font-size: 0.85em; }
 
+/* Resume */
+.resume { padding-block: clamp(2rem, 5vw, 3.5rem); }
+.resume .wrap { width: min(100%, 52rem); }
+.resume h1 { max-width: none; font-size: clamp(2rem, 5vw, 2.8rem); }
+.resume .role { margin-top: 0.35rem; font-size: 1.15rem; color: var(--muted); }
+.resume-head .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.75rem; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.resume section { margin-top: 2rem; }
+.resume h2 { padding-bottom: 0.3rem; border-bottom: 2px solid var(--gold); font-size: 0.95rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.resume section > p { margin-top: 0.75rem; max-width: 70ch; }
+.entry { margin-top: 1.25rem; }
+.entry-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+.dates { color: var(--muted); font-size: 0.92rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.entry .meta { margin-top: 0.15rem; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+.points { display: grid; gap: 0.3rem; margin-top: 0.55rem; padding-left: 1.2rem; }
+.points li::marker { color: var(--ember); }
+.resume .actions { color: var(--muted); font-size: 0.92rem; }
+
+@page { margin: 14mm 16mm; }
+
 @media print {
+  :root {
+    color-scheme: light;
+    --paper: #fff; --surface: #fff; --ink: #000; --muted: #333; --line: #999; --chip: #eee; --ember: #a9431f;
+  }
   .site-header nav, .skip, .actions { display: none; }
   .hero-dark { background: none; color: inherit; }
   body { background: #fff; color: #000; }
+  .resume-page .site-header, .resume-page .site-footer { display: none; }
+  body.resume-page { font-size: 9.5pt; line-height: 1.45; }
+  .resume { padding-block: 0; }
+  .resume .wrap { width: 100%; padding-inline: 0; }
+  .resume h1 { font-size: 20pt; }
+  .resume .role { font-size: 11pt; }
+  .resume section { margin-top: 0.9rem; }
+  .resume h2 { font-size: 9pt; }
+  .entry { margin-top: 0.6rem; break-inside: avoid; }
+  .points { gap: 0.1rem; margin-top: 0.3rem; }
+  .resume a { text-decoration: none; }
+  .resume h3 { font-size: 10.5pt; }
+  .entry .meta, .dates { font-size: 8.5pt; }
+  .resume section > p { max-width: none; }
+  .note { margin-top: 0.9rem; max-width: none; font-size: 8.5pt; }
 }

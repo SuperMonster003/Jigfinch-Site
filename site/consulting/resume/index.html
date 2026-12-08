@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuperMonster003: one-page resume - Jigfinch</title>
+  <meta name="description" content="One-page resume of SuperMonster003, Android automation engineer and maintainer of AutoJs6 from 2021 to 2026.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body class="resume-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="32" height="32"><span>Jigfinch</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../alarm/">Alarm</a></li>
+          <li><a href="../../automations/">Automations</a></li>
+          <li><a href="../../consulting/" aria-current="page">Consulting</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="resume">
+    <div class="wrap">
+      <div class="resume-head">
+        <h1 id="title">SuperMonster003</h1>
+        <p class="role">Android automation engineer</p>
+        <ul class="meta">
+          <li><a href="https://github.com/SuperMonster003">github.com/SuperMonster003</a></li>
+          <li><span class="placeholder" data-placeholder="contact-email">[Contact email]</span></li>
+          <li><a href="../">One-day Android reviews</a></li>
+        </ul>
+      </div>
+
+      <section aria-labelledby="r-summary">
+        <h2 id="r-summary">Summary</h2>
+        <p>Five years maintaining AutoJs6, an open-source JavaScript automation environment for Android with about 6,700 stars and 1,800 forks on GitHub (December 2026). My work centers on making automation run reliably on real phones from many vendors: accessibility services, background and battery limits, screen capture, and on-device tools for AI assistants.</p>
+      </section>
+
+      <section aria-labelledby="r-experience">
+        <h2 id="r-experience">Experience</h2>
+
+        <article class="entry">
+          <div class="entry-head">
+            <h3>AutoJs6, maintainer</h3>
+            <span class="dates">Dec 2021 - Dec 2026</span>
+          </div>
+          <p class="meta">Open source (MPL-2.0), developed from Auto.js. Kotlin, Java, JavaScript, Python. <a href="https://github.com/SuperMonster003/AutoJs6">github.com/SuperMonster003/AutoJs6</a></p>
+          <ul class="points">
+            <li>Maintained the project from its first release, 6.0.0, to its final release, 6.8.1, across 23 GitHub releases.</li>
+            <li>Built an accessibility service manager (start and stop, caches, self-checks, event monitoring, diagnostics) and automatic enabling of the service through Shizuku or the "Modify secure settings" permission.</li>
+            <li>Made vendor background limits visible: when vivo, ColorOS or Flyme blocks a plugin connection, the app now names the setting to allow. Fixed plugins that could not be connected on ColorOS until activated by hand.</li>
+            <li>Extended layout analysis with search, "Copy as selector" and node trees saved for offline analysis.</li>
+            <li>Added a battery optimization module (power_manager) for scripts, and a Stop button on the screen capture notification for systems such as HyperOS that offer no way to stop capture.</li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <div class="entry-head">
+            <h3>AutoJs6 MCP Server and MCP Bridge, author</h3>
+            <span class="dates">Sep 2026 - Dec 2026</span>
+          </div>
+          <p class="meta">Open source. Kotlin (plugin), TypeScript (bridge). <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-MCP-Server">github.com/SuperMonster003/AutoJs6-Plugin-MCP-Server</a></p>
+          <ul class="points">
+            <li>An Android plugin that turns a phone running AutoJs6 into a Model Context Protocol server. Version 1.4.0 has 39 built-in tools (35 on by default) and 8 plugin capability tools, reached over USB or Wi-Fi through one Streamable HTTP endpoint.</li>
+            <li>Security model: a rotating bearer token, pairing confirmation on the phone, per-group tool switches, and loopback-only listening by default.</li>
+            <li>Text and barcode recognition run on the phone, so images don't leave it. Screen capture falls back to MediaProjection when accessibility capture is not available.</li>
+            <li>The bridge (npm package autojs6-mcp-bridge) connects MCP clients that can only start local stdio servers. It adds no tools or permissions of its own.</li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <div class="entry-head">
+            <h3>AutoJs6 VS Code extension, maintainer</h3>
+            <span class="dates">Dec 2021 - Dec 2026</span>
+          </div>
+          <p class="meta">Open source (GPL-3.0), a fork of the original Auto.js extension. TypeScript. <a href="https://github.com/SuperMonster003/AutoJs6-VSCode-Extension">github.com/SuperMonster003/AutoJs6-VSCode-Extension</a></p>
+          <ul class="points">
+            <li>Connects VS Code to phones by QR code or local network: run and stop scripts, follow device logs, browse device files.</li>
+            <li>Debugging of scripts on the device, with breakpoints, stepping, watches, conditional breakpoints, logpoints and data breakpoints (AutoJs6 6.8.1 with the 3-Probe Debugger plugin).</li>
+          </ul>
+        </article>
+      </section>
+
+      <section aria-labelledby="r-skills">
+        <h2 id="r-skills">Skills</h2>
+        <ul class="points">
+          <li><strong>Android:</strong> accessibility services, screen capture and MediaProjection, background and battery limits on vendor systems (ColorOS, HyperOS, vivo, Flyme), Shizuku and root, adb.</li>
+          <li><strong>Automation and AI tools:</strong> accessibility node trees and selectors, on-device text recognition, Model Context Protocol over Streamable HTTP and stdio.</li>
+          <li><strong>Languages:</strong> Kotlin, Java, JavaScript, TypeScript, Python.</li>
+          <li><strong>Open-source maintenance:</strong> releases, changelogs, issue triage, documentation.</li>
+        </ul>
+      </section>
+
+      <p class="note">All projects above are open source and stopped receiving updates in December 2026; their code stays public on GitHub.</p>
+      <div class="actions">
+        <a class="button" href="../#brief">Scope a one-day review</a>
+        <span>To save this page as a PDF, use your browser's Print command.</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <section aria-labelledby="f-company">
+        <h2 id="f-company">Company</h2>
+        <address>
+          <span class="placeholder" data-placeholder="legal-name">[Legal business name]</span><br>
+          <span class="placeholder" data-placeholder="legal-address">[Registered business address]</span><br>
+          <span class="placeholder" data-placeholder="contact-email">[Contact email]</span>
+        </address>
+      </section>
+      <section aria-labelledby="f-products">
+        <h2 id="f-products">Products</h2>
+        <ul>
+          <li><a href="../../alarm/">Jigfinch Alarm</a></li>
+          <li><a href="../../automations/">Jigfinch Automations</a></li>
+          <li><a href="../../consulting/">Consulting</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="f-legal">
+        <h2 id="f-legal">Legal</h2>
+        <ul>
+          <li><a href="../../privacy/alarm/">Privacy policy: Jigfinch Alarm</a></li>
+          <li>&copy; 2026 Jigfinch</li>
+        </ul>
+      </section>
+    </div>
+  </footer>
+</body>
+</html>
