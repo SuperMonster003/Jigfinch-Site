@@ -63,25 +63,68 @@
     <section class="section" id="routines" aria-labelledby="routines-title">
       <div class="wrap">
         <h2 id="routines-title">Three routines we're testing</h2>
-        <p class="intro">Each demo below will show a prototype running on a real phone. Videos are labeled as prototypes and use our own sample apps.</p>
+        <p class="intro">Each demo below shows a prototype running our own sample app on an emulator. The videos are labeled as prototypes, parts shown faster than real time are marked, and the captions are also given as text.</p>
         <div class="grid">
           <article class="card">
-            <div class="demo-frame" role="img" aria-label="Prototype video placeholder"><span><strong>Prototype video</strong>coming soon</span></div>
+            <video class="demo-video" controls muted playsinline preload="none" width="720" height="1280" poster="media/export-saved-recipes-cover.jpg" aria-label="Prototype video: Export my saved recipes, 32 seconds, no sound, captions in the picture">
+              <source src="media/export-saved-recipes.mp4" type="video/mp4">
+              Your browser cannot play this video. The captions are below.
+            </video>
             <span class="status">Prototype</span>
             <h3>Export my saved recipes</h3>
             <p>Collect the recipes you saved in an app into a spreadsheet. The first run exports 12 rows to CSV; running it again adds only new recipes.</p>
+            <details class="captions">
+              <summary>Captions as text</summary>
+              <ol>
+                <li>Export my saved recipes to a CSV file.</li>
+                <li>Before it can run, you read every step in plain words. (Sped up 8x.)</li>
+                <li>Then you confirm it. It runs exactly as shown.</li>
+                <li>It writes to one file, in a folder you chose.</li>
+                <li>It opens our sample app and reads the saved list. (Sped up 1.5x.)</li>
+                <li>You review the change before anything is written. (Partly sped up 2x.)</li>
+                <li>The file now has 12 rows, each with its source link.</li>
+                <li>Run it again: recipes already in the file are skipped. (Partly sped up 2x.)</li>
+              </ol>
+            </details>
           </article>
           <article class="card">
-            <div class="demo-frame" role="img" aria-label="Prototype video placeholder"><span><strong>Prototype video</strong>coming soon</span></div>
+            <video class="demo-video" controls muted playsinline preload="none" width="720" height="1280" poster="media/tidy-screenshot-folder-cover.jpg" aria-label="Prototype video: Tidy a screenshot folder, 23 seconds, no sound, captions in the picture">
+              <source src="media/tidy-screenshot-folder.mp4" type="video/mp4">
+              Your browser cannot play this video. The captions are below.
+            </video>
             <span class="status">Prototype</span>
             <h3>Tidy a screenshot folder</h3>
             <p>Sort a folder of screenshots and find duplicates. You see a preview of every move before you confirm, and you can undo it.</p>
+            <details class="captions">
+              <summary>Captions as text</summary>
+              <ol>
+                <li>Tidy a screenshot folder: dates in front, duplicates set aside.</li>
+                <li>It works only in the folder you chose. (Sped up 1.5x.)</li>
+                <li>Nothing in the folder changes until you apply it. (Sped up 2x.)</li>
+                <li>You see every rename and move first.</li>
+                <li>Changed your mind? One tap puts every file back.</li>
+              </ol>
+            </details>
           </article>
           <article class="card">
-            <div class="demo-frame" role="img" aria-label="Prototype video placeholder"><span><strong>Prototype video</strong>coming soon</span></div>
+            <video class="demo-video" controls muted playsinline preload="none" width="720" height="1280" poster="media/archive-finished-reading-cover.jpg" aria-label="Prototype video: Archive my finished reading, 25 seconds, no sound, captions in the picture">
+              <source src="media/archive-finished-reading.mp4" type="video/mp4">
+              Your browser cannot play this video. The captions are below.
+            </video>
             <span class="status">Prototype</span>
             <h3>Archive my finished reading</h3>
             <p>Move articles you've finished out of your reading list every Friday at 18:00. If it can't run, it tells you why it skipped.</p>
+            <details class="captions">
+              <summary>Captions as text</summary>
+              <ol>
+                <li>Every Friday at 18:00. The demo clock is simulated.</li>
+                <li>It runs only while the reading list is open.</li>
+                <li>At 18:00, a 10-second countdown lets you cancel. (Sped up 3x.)</li>
+                <li>It archives the 3 finished articles. The 2 unread stay.</li>
+                <li>A week later, the reading list is not open. (Sped up 2x.)</li>
+                <li>So the run is skipped, and the log says why.</li>
+              </ol>
+            </details>
           </article>
         </div>
         <p class="note">These are prototypes running on our own sample apps. There is no release date or price yet. Jigfinch is not affiliated with or endorsed by Google. Android is a trademark of Google LLC.</p>

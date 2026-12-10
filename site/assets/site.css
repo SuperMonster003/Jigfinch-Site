@@ -139,12 +139,15 @@ main { display: block; }
   background: var(--gold); color: var(--on-gold); font-size: 0.95rem;
 }
 
-.demo-frame {
-  display: grid; place-items: center; aspect-ratio: 9 / 16; height: 18rem; width: auto; max-width: 100%; align-self: center;
-  border: 2px dashed var(--line); border-radius: var(--radius); background: var(--paper);
-  color: var(--muted); font-size: 0.9rem; text-align: center; padding: 1rem;
+/* Prototype videos on the Automations page: vertical 720 x 1280, captions burned in and also
+   given as text below each video. Nothing loads until the visitor presses play. */
+.demo-video {
+  display: block; width: 100%; max-width: 17rem; height: auto; aspect-ratio: 9 / 16; align-self: center;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
 }
-.demo-frame strong { display: block; color: var(--ink); }
+.captions { font-size: 0.9rem; color: var(--muted); }
+.captions summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+.captions ol { margin: 0.5rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; }
 
 .note { margin-top: 1.5rem; max-width: 62ch; font-size: 0.92rem; color: var(--muted); }
 
