@@ -1,0 +1,142 @@
+<!doctype html>
+<!--
+  Draft, not published (next roadmap C5.7, pending decision N540): the page of the Link automation interface of Jigfinch
+  Alarm. It is written for site/alarm/link/index.html (the relative links assume that place) and moves there when the
+  maintainer decides when the interface goes public. The source of truth is docs/link.md in the Jigfinch-Alarm
+  repository; keep the two in step.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jigfinch Alarm Link - Use alarms in Tasker, MacroDroid and your own apps</title>
+  <meta name="description" content="Link lets Tasker, MacroDroid and other apps react when an alarm rings, is snoozed or dismissed, or a reminder comes due, and create, turn on or off and skip alarms. Only apps you allow.">
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="32" height="32"><span>Jigfinch</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../alarm/" aria-current="page">Alarm</a></li>
+          <li><a href="../../automations/">Automations</a></li>
+          <li><a href="../../consulting/">Consulting</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap">
+        <div class="card-head">
+          <img src="../../assets/icon-alarm.png" alt="Jigfinch Alarm icon" width="52" height="52">
+          <span class="eyebrow">Jigfinch Alarm &middot; Link</span>
+        </div>
+        <h1 id="title">Let your automations hear your alarms.</h1>
+        <p class="lead">Link connects Jigfinch Alarm to Tasker, MacroDroid and apps of your own. Turn on the lights when the alarm rings, pause the music when you snooze, or switch tomorrow's alarm off when your calendar says it's a day off.</p>
+        <div class="actions">
+          <a class="button" href="#events">Events and actions</a>
+          <a href="#developers">For developers</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">Only the apps you allow</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>You choose the apps</h3>
+            <p>Nothing reaches an app, and no app can change an alarm, until you allow it in Settings &gt; Automation apps. Each allowed app gets its own key, and you can remove it or give it a new key at any time.</p>
+          </article>
+          <article class="card">
+            <h3>Titles stay private if you want</h3>
+            <p>For each app you decide whether it sees alarm labels and reminder titles. Without them it gets only ids and times.</p>
+          </article>
+          <article class="card">
+            <h3>See what was refused</h3>
+            <p>Calls from apps you haven't allowed are listed on the Link page, so you can allow the app from there or ignore it.</p>
+          </article>
+          <article class="card">
+            <h3>Try before you buy</h3>
+            <p>Allowing apps and setting up actions and events are free. Sending events and running actions need the Automation link pack, a one-time purchase.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="events" aria-labelledby="events-title">
+      <div class="wrap prose">
+        <h2 id="events-title">Events</h2>
+        <ul class="plain-list">
+          <li><strong>Alarm ringing</strong>: an alarm starts ringing, also again after a snooze.</li>
+          <li><strong>Alarm snoozed</strong>: a ringing alarm is snoozed.</li>
+          <li><strong>Alarm dismissed</strong>: a ringing or snoozed alarm is dismissed, stops by itself, or is turned off. The event says who ended it: you, a solved challenge, the auto-silence time or an automation.</li>
+          <li><strong>Reminder due</strong>: a reminder comes due, once per occurrence.</li>
+        </ul>
+        <p>In Tasker, add a profile with Event &gt; Plugin &gt; Jigfinch Alarm. In MacroDroid, add the trigger Tasker / Locale plugin &gt; Jigfinch Alarm. Pick the events and, if you like, one alarm. The details arrive as variables such as <code>%alarm_id</code>, <code>%label</code> and <code>%dismissed_by</code>.</p>
+        <p>Timers and the hourly chime don't send events.</p>
+
+        <h2 id="actions-title">Actions</h2>
+        <ul class="plain-list">
+          <li><strong>Create an alarm</strong> at a time, with a label and weekdays if you like.</li>
+          <li><strong>Turn an alarm on or off</strong>, by the alarm or by its label.</li>
+          <li><strong>Skip the next ring</strong> of an alarm, or cancel a skip.</li>
+        </ul>
+        <p>In Tasker, add the task action Plugin &gt; Jigfinch Alarm. In MacroDroid, add the action Tasker / Locale plugin &gt; Jigfinch Alarm. The first time, Jigfinch Alarm asks whether to allow the app.</p>
+        <p class="note">Alarms you create through Link are ordinary alarms: they keep ringing even if the pack is refunded later.</p>
+      </div>
+    </section>
+
+    <section class="section" id="developers" aria-labelledby="developers-title">
+      <div class="wrap prose">
+        <h2 id="developers-title">For developers and intent users</h2>
+        <p>The same events and actions are available without the plug-in. Interface version 1; names don't change within a version.</p>
+        <h3>Events as broadcasts</h3>
+        <p>Each event is sent to each allowed app by package, never as an open broadcast. Actions: <code>com.jigfinch.alarm.link.event.ALARM_RINGING</code>, <code>ALARM_SNOOZED</code>, <code>ALARM_DISMISSED</code> and <code>REMINDER_DUE</code> (same prefix). Extras: <code>event</code>, <code>alarm_id</code> or <code>reminder_id</code>, <code>occurrence</code>, <code>fired_at</code>, <code>scheduled_at</code>, <code>label</code> (when titles are shared), <code>snooze_count</code>, <code>snooze_minutes</code>, <code>dismissed_by</code> and <code>link_version</code>.</p>
+        <h3>Actions as intents</h3>
+        <p>Send a broadcast to package <code>com.jigfinch.alarm</code>, class <code>com.jigfinch.alarm.pack.link.LinkActionReceiver</code>, with the action <code>com.jigfinch.alarm.link.action.CREATE_ALARM</code>, <code>SET_ALARM_ENABLED</code> or <code>SKIP_NEXT</code> (same prefix) and the extra <code>key</code> copied from the Link page. Create takes <code>hour</code>, <code>minute</code>, <code>label</code> and <code>days</code> (for example <code>mon,wed,fri</code>); the other two take <code>alarm_id</code> or <code>label</code>, and <code>enabled</code> or <code>skip</code>. The result comes back to your app as <code>com.jigfinch.alarm.link.event.ACTION_RESULT</code> with <code>ok</code>, <code>error</code>, <code>alarm_id</code>, <code>count</code> and your <code>request_id</code>.</p>
+        <h3>Actions as provider calls</h3>
+        <p><code>ContentResolver.call()</code> on <code>content://com.jigfinch.alarm.link</code> with the methods <code>status</code>, <code>list_alarms</code>, <code>create_alarm</code>, <code>set_alarm_enabled</code> and <code>skip_next</code>. Android names the calling app, so no key is needed; declare <code>com.jigfinch.alarm</code> in your manifest's <code>&lt;queries&gt;</code>. <code>status</code> and <code>list_alarms</code> are free.</p>
+        <h3>Errors</h3>
+        <p><code>not_allowed</code> (the app isn't allowed or the key is unknown), <code>wrong_app</code> (the key belongs to another app, Android 14 and later), <code>pack_needed</code>, <code>invalid</code>, <code>not_found</code>, <code>limit</code> and <code>failed</code>.</p>
+        <p class="note">Jigfinch Alarm implements the public Tasker / Locale plug-in conventions itself and includes no code of those apps. Tasker, MacroDroid and Locale are trademarks of their owners; Jigfinch Alarm is not affiliated with them.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <section aria-labelledby="f-company">
+        <h2 id="f-company">Company</h2>
+        <address>
+          <span class="placeholder" data-placeholder="legal-name">[Legal business name]</span><br>
+          <span class="placeholder" data-placeholder="legal-address">[Registered business address]</span><br>
+          <a href="mailto:hello@jigfinch.com">hello@jigfinch.com</a>
+        </address>
+      </section>
+      <section aria-labelledby="f-products">
+        <h2 id="f-products">Products</h2>
+        <ul>
+          <li><a href="../../alarm/">Jigfinch Alarm</a></li>
+          <li><a href="../../automations/">Jigfinch Automations</a></li>
+          <li><a href="../../consulting/">Consulting</a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="f-legal">
+        <h2 id="f-legal">Legal</h2>
+        <ul>
+          <li><a href="../../privacy/alarm/">Privacy policy: Jigfinch Alarm</a></li>
+          <li><a href="../../privacy/website/">Privacy notice: this website</a></li>
+          <li>&copy; 2026 Jigfinch</li>
+        </ul>
+      </section>
+    </div>
+  </footer>
+</body>
+</html>
