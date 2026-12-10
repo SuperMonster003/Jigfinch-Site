@@ -30,7 +30,7 @@ let BASE = opt("--base-path", "/");
 if (!BASE.startsWith("/")) BASE = "/" + BASE;
 if (!BASE.endsWith("/")) BASE += "/";
 
-const PAGES = ["", "alarm/", "automations/", "consulting/", "consulting/resume/", "privacy/alarm/", "privacy/website/"];
+const PAGES = ["", "alarm/", "automations/", "consulting/", "consulting/resume/", "privacy/alarm/", "privacy/fourge/", "privacy/website/"];
 const EXTRA_PAGES = (opt("--pages", "") || "").split(",").map((s) => s.trim()).filter(Boolean);
 const VIEWS = [
   { name: "desktop", width: 1366, height: 900, mobile: false },

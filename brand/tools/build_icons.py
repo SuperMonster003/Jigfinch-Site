@@ -7,12 +7,14 @@ vector drawables and, through a headless Edge or Chrome render, every PNG.
 
 Three directions are defined:
   A  Perch     a round finch on a perch; the wing carries the app's mark
-               (clock hands for Alarm, a run chevron pair for Automations)
+               (clock hands for Alarm, a run chevron pair for Automations, four cards for Fourge)
   B  J-dial    a J monogram, inside a dial for Alarm and with steps for Automations
   C  Dial-eye  a large finch head whose eye is a clock (Alarm) or a run chevron (Automations)
+Fourge was added after direction A was chosen, so it is drawn in direction A only.
 
   python brand/tools/build_icons.py                 # full export for direction A, samples for all
   python brand/tools/build_icons.py --direction B   # switch the exported direction
+  python brand/tools/build_icons.py --app fourge    # export one app only, leave the others alone
 
 Needs Pillow and Microsoft Edge or Google Chrome. Inter (SIL Open Font License) is used for
 the store graphics when found (--font-dir or $JIGFINCH_FONT_DIR), otherwise the system UI font.
@@ -48,10 +50,19 @@ PALETTE = {
 APPS = {
     "alarm": {"name": "Jigfinch Alarm", "tagline": "Set a rule. See your next five alarms."},
     "automations": {"name": "Jigfinch Automations", "tagline": "Run your repeat tasks on Android."},
+    "fourge": {"name": "Jigfinch Fourge", "tagline": "Make 24 from four numbers."},
 }
-# (background, glyph) per app: Alarm is gold with a pine glyph, Automations and the company mark the reverse.
-SCHEME = {"alarm": ("gold", "pine"), "automations": ("pine", "gold"), "mark": ("pine", "gold")}
+# (background, glyph) per app: Alarm is gold with a pine glyph, Automations and the company mark the reverse,
+# Fourge a paper glyph on ember.
+SCHEME = {"alarm": ("gold", "pine"), "automations": ("pine", "gold"), "fourge": ("ember", "paper"), "mark": ("pine", "gold")}
+# Text color of the feature graphic on each background.
+TEXT_ON = {"gold": "ink", "pine": "on-pine", "ember": "paper"}
 DIRECTIONS = {"A": "Perch", "B": "J-dial", "C": "Dial-eye"}
+# Apps added after direction A was chosen have no B or C drawing.
+LATER_APPS = {"fourge"}
+# Inter file names: the release files, or the names Android apps use in res/font.
+FONT_FILES = [("Inter-Regular.otf", "Inter-SemiBold.otf"), ("Inter-Regular.ttf", "Inter-SemiBold.ttf"),
+              ("inter_regular.ttf", "inter_semibold.ttf")]
 DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 TILE = 1080  # render size of the 108-unit canvas
 BROWSERS = [
@@ -137,6 +148,13 @@ def body(c, r, spikes) -> str:
     return " ".join(out) + " Z "
 
 
+def rounded(x, y, w, h, r) -> str:
+    """A rectangle with round corners of radius r."""
+    return (f"M {pt((x + r, y))} H {f(x + w - r)} A {f(r)} {f(r)} 0 0 1 {pt((x + w, y + r))} V {f(y + h - r)} "
+            f"A {f(r)} {f(r)} 0 0 1 {pt((x + w - r, y + h))} H {f(x + r)} A {f(r)} {f(r)} 0 0 1 {pt((x, y + h - r))} "
+            f"V {f(y + r)} A {f(r)} {f(r)} 0 0 1 {pt((x + r, y))} Z ")
+
+
 RECT = "M 0 0 H 108 V 108 H 0 Z"
 
 
@@ -163,6 +181,10 @@ def direction_a(app: str) -> Icon:
         marks = stroke2((41.5, 60.8), (50.5, 54.5), (50.5, 46), 2.6)
     elif app == "automations":
         marks = stroke2((41.5, 47.5), (47.5, 54), (41.5, 60.5), 2.4) + stroke2((49.5, 47.5), (55.5, 54), (49.5, 60.5), 2.4)
+    elif app == "fourge":
+        # Four upright cards in a 2 x 2 grid, the game's table; no digits and no playing-card marks.
+        w, h, gap, cx, cy = 6.2, 7.2, 2.0, 47.5, 54
+        marks = "".join(rounded(x, y, w, h, 1.4) for y in (cy - gap / 2 - h, cy + gap / 2) for x in (cx - gap / 2 - w, cx + gap / 2))
     else:
         marks = ""
     bg, ink = SCHEME[app]
@@ -251,7 +273,7 @@ def write(path: Path, text: str) -> None:
 
 def feature_svg(app: str, icon: Icon) -> str:
     a = APPS[app]
-    text = PALETTE["ink"] if icon.bg == "gold" else PALETTE["on-pine"]
+    text = PALETTE[TEXT_ON[icon.bg]]
     glyph = "".join(f'<path d="{e.d.strip()}" fill="{PALETTE[e.color]}"' + (' fill-rule="evenodd"' if e.evenodd else "") + "/>"
                     for e in icon.fg)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 500" width="1024" height="500">
@@ -273,11 +295,10 @@ def render_atlas(tiles, font_dir: Path | None, scratch: Path) -> Image.Image:
     width = max(x + w for _, _, w, h, x, y in tiles)
     height = max(y + h for _, _, w, h, x, y in tiles)
     faces = ""
-    if font_dir:
-        for weight, name in ((400, "Inter-Regular.otf"), (600, "Inter-SemiBold.otf")):
-            fp = font_dir / name
-            if fp.exists():
-                faces += f'@font-face{{font-family:"Inter";font-weight:{weight};src:url("file:///{quote(fp.as_posix())}");}}\n'
+    files = font_files(font_dir)
+    if files:
+        for weight, fp in zip((400, 600), files):
+            faces += f'@font-face{{font-family:"Inter";font-weight:{weight};src:url("file:///{quote(fp.as_posix())}");}}\n'
     parts = [f"<!doctype html><html><head><meta charset='utf-8'><style>{faces}html,body{{margin:0;background:transparent}}"
              "div{position:absolute}svg{display:block}</style></head><body>"]
     for key, markup, w, h, x, y in tiles:
@@ -378,9 +399,9 @@ class Sheet:
     def font(self, size, bold=False):
         key = (size, bold)
         if key not in self.fonts:
-            name = "Inter-SemiBold.otf" if bold else "Inter-Regular.otf"
+            files = font_files(self.font_dir)
             try:
-                self.fonts[key] = ImageFont.truetype(str(self.font_dir / name), size)
+                self.fonts[key] = ImageFont.truetype(str(files[1] if bold else files[0]), size)
             except Exception:
                 self.fonts[key] = ImageFont.load_default()
         return self.fonts[key]
@@ -399,6 +420,14 @@ class Sheet:
 # ---------------------------------------------------------------- main
 
 
+def font_files(font_dir: Path | None) -> tuple[Path, Path] | None:
+    """(regular, semibold) Inter files in font_dir, under any of the names in FONT_FILES."""
+    for regular, semibold in FONT_FILES if font_dir else []:
+        if (font_dir / regular).exists() and (font_dir / semibold).exists():
+            return font_dir / regular, font_dir / semibold
+    return None
+
+
 def find_font_dir(given: Path | None) -> Path | None:
     """Inter is optional: look in --font-dir, $JIGFINCH_FONT_DIR, then the usual font folders."""
     candidates = [given] if given else []
@@ -411,7 +440,7 @@ def find_font_dir(given: Path | None) -> Path | None:
     candidates += [Path("C:/Windows/Fonts"), Path.home() / ".fonts", Path.home() / "Library" / "Fonts",
                    Path("/usr/share/fonts/opentype/inter")]
     for c in candidates:
-        if c and (c / "Inter-SemiBold.otf").exists() and (c / "Inter-Regular.otf").exists():
+        if c and font_files(c):
             return c
     return None
 
@@ -424,11 +453,19 @@ def main() -> int:
     ap.add_argument("--compare", type=Path, help="an existing app icon (PNG) to show next to the new ones")
     ap.add_argument("--compare-out", type=Path, help="where to write the comparison sheet")
     ap.add_argument("--no-site", action="store_true", help="do not update site/assets")
+    ap.add_argument("--app", choices=sorted(APPS),
+                    help="export this app only; direction samples, the company mark and the other apps stay as they are")
     args = ap.parse_args()
     font_dir = find_font_dir(args.font_dir)
     chosen = args.direction
+    if args.app in LATER_APPS and chosen != "A":
+        sys.exit(f"{args.app} is drawn in direction A only")
+    full_run = args.app is None
+    # Apps exported in full this run, and the apps shown in the direction samples (all three directions drawn).
+    targets = [a for a in APPS if (a == args.app or full_run) and (chosen == "A" or a not in LATER_APPS)]
+    sampled = [a for a in APPS if a not in LATER_APPS]
 
-    icons = {(d, app): BUILDERS[d](app) for d in DIRECTIONS for app in APPS}
+    icons = {(d, app): BUILDERS[d](app) for app in APPS for d in DIRECTIONS if d == "A" or app not in LATER_APPS}
     mark = BUILDERS[chosen]("mark")
 
     # Tiles for one render pass.
@@ -440,11 +477,12 @@ def main() -> int:
         tiles.append((key, markup, w, h, x, y))
         x += w
     for (d, app), icon in icons.items():
-        add(("fg", d, app), svg(icon.fg))
-        if d == chosen:
+        if full_run and app in sampled or app in targets:
+            add(("fg", d, app), svg(icon.fg))
+        if d == chosen and app in targets:
             add(("mono", d, app), svg(icon.mono, mono=True))
     add(("fg", chosen, "mark"), svg(mark.fg))
-    for app in APPS:
+    for app in targets:
         add(("feature", chosen, app), feature_svg(app, icons[(chosen, app)]), 1024, 500)
 
     scratch = Path(tempfile.mkdtemp(prefix="jigfinch-icons-"))
@@ -462,12 +500,14 @@ def main() -> int:
 
     # Direction samples (vector) for every direction.
     for (d, app), icon in icons.items():
+        if not full_run or app not in sampled:
+            continue
         p = BRAND / "directions" / f"{d}-{DIRECTIONS[d].lower()}-{app}.svg"
         write(p, svg(icon.fg, bg=icon.bg, view="18 18 72 72", size=72))
         written.append(p)
 
     # Full export for the chosen direction.
-    for app in APPS:
+    for app in targets:
         icon = icons[(chosen, app)]
         out = BRAND / app
         for old in (out / "svg", out / "android", out / "play"):
@@ -498,7 +538,7 @@ def main() -> int:
         if not args.no_site:
             save_png(store.resize((192, 192), Image.LANCZOS), SITE_ASSETS / f"icon-{app}.png")
 
-    if not args.no_site:
+    if not args.no_site and full_run:
         mark_full = compose(mark.bg, crops[("fg", chosen, "mark")])
         save_png(visible(mark_full).resize((180, 180), Image.LANCZOS), SITE_ASSETS / "apple-touch-icon.png")
         p = SITE_ASSETS / "mark.svg"
@@ -506,27 +546,28 @@ def main() -> int:
         written.append(p)
 
     # Preview: the three directions side by side.
-    sh = Sheet(1500, 1240, font_dir)
-    sh.text((40, 28), "Jigfinch icon directions", 34, True)
-    sh.text((40, 76), f"Exported direction: {chosen} ({DIRECTIONS[chosen]}). Circle and squircle masks at 200 px, and at 48 px.", 20)
-    for row, d in enumerate(DIRECTIONS):
-        y0 = 140 + row * 360
-        sh.text((40, y0 + 6), f"{d}  {DIRECTIONS[d]}" + ("  (exported)" if d == chosen else ""), 26, True)
-        for i, app in enumerate(APPS):
-            full = compose(icons[(d, app)].bg, crops[("fg", d, app)])
-            x0 = 40 + i * 730
-            sh.text((x0, y0 + 50), APPS[app]["name"], 20, False, PALETTE["ember"])
-            sh.paste(masked(visible(full), "circle", 200), (x0, y0 + 90))
-            sh.paste(masked(visible(full), "squircle", 200), (x0 + 230, y0 + 90))
-            sh.paste(masked(visible(full), "circle", 48), (x0 + 460, y0 + 166))
-            sh.paste(masked(visible(full), "round20", 48), (x0 + 530, y0 + 166))
-    p = BRAND / "previews" / "directions.png"
-    sh.save(p)
-    written.append(p)
+    if full_run:
+        sh = Sheet(1500, 1240, font_dir)
+        sh.text((40, 28), "Jigfinch icon directions", 34, True)
+        sh.text((40, 76), f"Exported direction: {chosen} ({DIRECTIONS[chosen]}). Circle and squircle masks at 200 px, and at 48 px.", 20)
+        for row, d in enumerate(DIRECTIONS):
+            y0 = 140 + row * 360
+            sh.text((40, y0 + 6), f"{d}  {DIRECTIONS[d]}" + ("  (exported)" if d == chosen else ""), 26, True)
+            for i, app in enumerate(sampled):
+                full = compose(icons[(d, app)].bg, crops[("fg", d, app)])
+                x0 = 40 + i * 730
+                sh.text((x0, y0 + 50), APPS[app]["name"], 20, False, PALETTE["ember"])
+                sh.paste(masked(visible(full), "circle", 200), (x0, y0 + 90))
+                sh.paste(masked(visible(full), "squircle", 200), (x0 + 230, y0 + 90))
+                sh.paste(masked(visible(full), "circle", 48), (x0 + 460, y0 + 166))
+                sh.paste(masked(visible(full), "round20", 48), (x0 + 530, y0 + 166))
+        p = BRAND / "previews" / "directions.png"
+        sh.save(p)
+        written.append(p)
 
     # Preview: masks, layers and themed icons for the exported direction.
     shapes = [("circle", "Circle"), ("squircle", "Squircle"), ("round20", "Rounded square"), ("teardrop", "Teardrop"), ("round30", "Google Play (30%)")]
-    for app in APPS:
+    for app in targets:
         icon = icons[(chosen, app)]
         fg = crops[("fg", chosen, app)]
         full = compose(icon.bg, fg)
@@ -575,11 +616,11 @@ def main() -> int:
 
     if args.compare and args.compare_out:
         other = Image.open(args.compare).convert("RGBA")
-        sh = Sheet(1180, 420, font_dir)
+        sh = Sheet(420 + 360 * len(targets), 420, font_dir)
         sh.text((40, 28), "Distinctness check: existing icon vs. new icons (circle mask, 240 px)", 26, True)
         sh.paste(masked(visible(other.resize((TILE, TILE), Image.LANCZOS)), "circle", 240), (40, 100))
         sh.text((40, 360), "Existing icon", 20)
-        for i, app in enumerate(APPS):
+        for i, app in enumerate(targets):
             full = compose(icons[(chosen, app)].bg, crops[("fg", chosen, app)])
             sh.paste(masked(visible(full), "circle", 240), (420 + i * 360, 100))
             sh.text((420 + i * 360, 360), APPS[app]["name"], 20)
