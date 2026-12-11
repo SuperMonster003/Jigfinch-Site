@@ -14,7 +14,7 @@ Official sources for every step are listed at the end. They were checked on 2026
 4. Check the records with DNS over HTTPS (repo).
 5. Set the custom domain and turn on HTTPS (repo).
 6. Verify the domain in Google Search Console (owner).
-7. Fill in the placeholders (owner).
+7. Fill in the closed-test links (owner).
 
 Step 2 comes before step 5 on purpose. GitHub recommends verifying a domain before it is added to a repository, so that no other account can claim it while DNS points at GitHub Pages.
 
@@ -190,15 +190,17 @@ The answer contains the `google-site-verification=` value. Search Console shows 
 
 The verified site is what Google Play's organization verification checks, so do this before applying for the organization developer account.
 
-## 7. Fill in the placeholders (owner)
+## 7. Fill in the closed-test links (owner)
 
-Before linking the site from Google Play, replace every `data-placeholder` element: the legal business name and registered address in the footer of every page, and the effective date of the privacy policy. The contact addresses are already filled in: `hello@jigfinch.com` in the footer and on the consulting pages, `support@jigfinch.com` in the privacy policy. Then run:
+Since 11 December 2026 (N692) the footer and the privacy policies name only Jigfinch and the contact address, and both app privacy policies are live with their effective date; none of them has a placeholder any more. The contact addresses: `hello@jigfinch.com` in the footer and on the consulting pages, `support@jigfinch.com` in the privacy policies and on the closed-test page.
+
+The only placeholders left are the three links on the closed-test page (`site/test/`): the testers group and the two join links. Replace them when the closed test opens (see "Placeholders" in the README), then run:
 
 ```
 python tools/check_site.py --release
 ```
 
-It fails while any placeholder remains.
+It fails while any of them remains.
 
 ## Sources
 

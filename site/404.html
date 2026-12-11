@@ -21,13 +21,14 @@
   <main>
     <h1>Page not found</h1>
     <p>The page you asked for isn't here. It may have moved, or the address may have a typo.</p>
-    <p><a id="home" href="/">Go to the Jigfinch home page</a></p>
+    <p><a href="/">Go to the Jigfinch home page</a></p>
+    <p>Or go straight to <a href="/alarm/">Jigfinch Alarm</a>, <a href="/fourge/">Jigfinch Fourge</a> or <a href="/automations/">Jigfinch Automations</a>.</p>
   </main>
   <script>
-    // On a github.io project site the home page lives under the repository path.
+    // On a github.io project site the pages live under the repository path.
     if (location.hostname.endsWith(".github.io")) {
       var seg = location.pathname.split("/")[1];
-      if (seg) document.getElementById("home").href = "/" + seg + "/";
+      if (seg) document.querySelectorAll('a[href^="/"]').forEach(function (a) { a.href = "/" + seg + a.getAttribute("href"); });
     }
   </script>
 </body>

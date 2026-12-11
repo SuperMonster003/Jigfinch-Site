@@ -9,9 +9,15 @@ Checks every HTML, CSS and text file under site/:
   * internal links and #fragments resolve to files and ids that exist;
   * each page declares lang, title, viewport and description;
   * the header and footer match the home page on every page;
-  * no e-mail address appears in the published files (contact details are
-    placeholders until the maintainer fills them in);
-  * placeholders are counted; --release fails while any remain.
+  * only the e-mail addresses in ALLOWED_EMAILS appear;
+  * placeholders (class "placeholder" or data-placeholder) and the word "draft"
+    appear nowhere, except the links still to be filled on the closed-test page
+    (RECRUIT_PAGE), which are listed; --release fails while any of those remain;
+  * no Google Play store link or badge: the only play.google.com links allowed
+    are the closed-test join links (/apps/testing/) on RECRUIT_PAGE;
+  * only the pages in NOINDEX_PAGES carry robots noindex, and they must;
+  * sitemap.xml lists existing, indexable pages, and robots.txt points to it;
+  * the image weight of each page (img and video posters) is printed.
 
 Usage: python tools/check_site.py [--release]
 Exit code 0 when every check passes, 1 otherwise.
@@ -45,6 +51,16 @@ ALLOWED_EMAILS = {"hello@jigfinch.com", "support@jigfinch.com"}
 # on the Automations page (plain HTML form, no script from the service; see the privacy notice).
 ALLOWED_FORM_ACTIONS = {"https://buttondown.com/api/emails/embed-subscribe/jigfinch"}
 CSS_URL_RE = re.compile(r"url\(\s*(['\"]?)(.*?)\1\s*\)|@import\s+(['\"])(.*?)\3", re.I)
+# The closed-test recruiting page: not in the navigation, noindex, and the only page that may
+# still hold placeholders (the group and join links appear when the test opens).
+RECRUIT_PAGE = "test/index.html"
+NOINDEX_PAGES = {"404.html", RECRUIT_PAGE}
+# Pages without a navigation item of their own.
+NO_NAV_ITEM = {"index.html", RECRUIT_PAGE}
+SITE_URL = "https://jigfinch.com/"
+DRAFT_RE = re.compile(r"\bdrafts?\b", re.I)
+PLACEHOLDER_CLASS_RE = re.compile(r'class="(?:[^"]*\s)?placeholder(?:\s[^"]*)?"')
+BADGE_RE = re.compile(r"google[\s_-]*play", re.I)
 
 
 class Page(HTMLParser):
@@ -59,6 +75,8 @@ class Page(HTMLParser):
         self.inline_styles: list[str] = []
         self.inline_scripts = 0
         self.placeholders: list[str] = []
+        self.images: list[str] = []
+        self.badges: list[str] = []
         self._in_title = False
         self._in_style = False
         self._in_script = False
@@ -87,6 +105,15 @@ class Page(HTMLParser):
             self.inline_styles.append(a["style"])
         if "data-placeholder" in a:
             self.placeholders.append(a["data-placeholder"])
+        if tag == "img":
+            if a.get("src"):
+                self.images.append(a["src"])
+            if a.get("srcset"):
+                self.images.extend(srcset_urls(a["srcset"]))
+            if BADGE_RE.search(a.get("alt") or "") or BADGE_RE.search(a.get("src") or ""):
+                self.badges.append(a.get("src") or "")
+        if tag == "video" and a.get("poster"):
+            self.images.append(a["poster"])
         for name, value in attrs:
             if value is None:
                 continue
@@ -115,6 +142,11 @@ class Page(HTMLParser):
 def is_external(url: str) -> bool:
     parts = urlsplit(url)
     return bool(parts.scheme and parts.scheme not in ("data",)) or url.startswith("//")
+
+
+def is_play(url: str) -> bool:
+    parts = urlsplit(url)
+    return parts.scheme == "market" or (parts.hostname or "").lower() in ("play.google.com", "market.android.com")
 
 
 def srcset_urls(value: str) -> list[str]:
@@ -179,6 +211,7 @@ def main() -> int:
     home_footer = normalize_chrome(extract(home_html, "footer", "site-footer"))
     external_links: set[str] = set()
     placeholder_total: dict[str, int] = {}
+    image_weight: dict[str, tuple[int, int]] = {}
 
     for f in html_files:
         rel = f.relative_to(SITE).as_posix()
@@ -220,6 +253,12 @@ def main() -> int:
             if url.startswith("tel:"):
                 errors.append(f"{rel}: phone link {url!r} is not allowed")
                 continue
+            if is_play(url):
+                if not (rel == RECRUIT_PAGE and urlsplit(url).path.startswith("/apps/testing/")):
+                    errors.append(f"{rel}: Google Play link is not allowed (no store links or badges): {url}")
+                else:
+                    external_links.add(url)
+                continue
             if is_external(url):
                 external_links.add(url)
                 continue
@@ -245,10 +284,35 @@ def main() -> int:
                 errors.append(f"{rel}: header differs from the home page")
             if normalize_chrome(extract(html, "footer", "site-footer")) != home_footer:
                 errors.append(f"{rel}: footer differs from the home page")
-            if 'aria-current="page"' not in html and rel != "index.html" and not rel.startswith("privacy/"):
+            if 'aria-current="page"' not in html and rel not in NO_NAV_ITEM and not rel.startswith("privacy/"):
                 errors.append(f"{rel}: no nav item marked aria-current")
+        robots = p.meta.get("robots", "").lower()
+        if rel in NOINDEX_PAGES and "noindex" not in robots:
+            errors.append(f"{rel}: must carry <meta name=\"robots\" content=\"noindex\">")
+        if rel not in NOINDEX_PAGES and "noindex" in robots:
+            errors.append(f"{rel}: robots noindex on a public page")
+        for src in p.badges:
+            errors.append(f"{rel}: Google Play badge or image is not allowed: {src}")
+        if "play.google.com/store" in html or "market://" in html:
+            errors.append(f"{rel}: mentions a Google Play store address")
+        for m in DRAFT_RE.finditer(html):
+            errors.append(f"{rel}: the word {m.group(0)!r} appears (no drafts on the published site)")
+        marked = len(PLACEHOLDER_CLASS_RE.findall(html))
+        if rel == RECRUIT_PAGE:
+            if marked != len(p.placeholders):
+                errors.append(f"{rel}: {marked} placeholder span(s) but {len(p.placeholders)} data-placeholder name(s)")
+        elif marked or p.placeholders:
+            errors.append(f"{rel}: placeholder(s) outside {RECRUIT_PAGE}: {', '.join(p.placeholders) or marked}")
         for name in p.placeholders:
             placeholder_total[name] = placeholder_total.get(name, 0) + 1
+        seen: set[Path] = set()
+        for url in p.images:
+            if is_external(url) or url.startswith("data:"):
+                continue
+            target, _ = resolve(f, url)
+            if target is not None and target.exists():
+                seen.add(target)
+        image_weight[rel] = (len(seen), sum(t.stat().st_size for t in seen))
 
     for f in sorted(SITE.rglob("*")):
         if not f.is_file():
@@ -267,13 +331,40 @@ def main() -> int:
             if f.suffix.lower() == ".svg" and re.search(r'(?:href|xlink:href)="(?:https?:)?//', f.read_text(encoding="utf-8")):
                 errors.append(f"{rel}: SVG references an external resource")
 
+    sitemap = SITE / "sitemap.xml"
+    listed: set[str] = set()
+    if sitemap.exists():
+        for loc in re.findall(r"<loc>(.*?)</loc>", sitemap.read_text(encoding="utf-8")):
+            if not loc.startswith(SITE_URL):
+                errors.append(f"sitemap.xml: {loc} is not on {SITE_URL}")
+                continue
+            path = loc[len(SITE_URL):]
+            rel = (path + "index.html") if (not path or path.endswith("/")) else path
+            if not (SITE / rel).exists():
+                errors.append(f"sitemap.xml: {loc} has no page")
+            elif rel in NOINDEX_PAGES:
+                errors.append(f"sitemap.xml: lists the noindex page {loc}")
+            listed.add(rel)
+        for f in html_files:
+            rel = f.relative_to(SITE).as_posix()
+            if rel not in NOINDEX_PAGES and rel not in listed:
+                errors.append(f"sitemap.xml: does not list {rel}")
+        robots_txt = (SITE / "robots.txt").read_text(encoding="utf-8") if (SITE / "robots.txt").exists() else ""
+        if f"Sitemap: {SITE_URL}sitemap.xml" not in robots_txt:
+            errors.append("robots.txt: no 'Sitemap:' line for sitemap.xml")
+    else:
+        errors.append("sitemap.xml is missing")
+
     total = sum(placeholder_total.values())
     print(f"Checked {len(html_files)} HTML pages under {SITE.relative_to(ROOT).as_posix()}/")
+    print("Image weight per page (img and video posters, each file counted once):")
+    for rel, (count, size) in sorted(image_weight.items()):
+        print(f"  {rel:<32} {count:>3} file(s) {size / 1024:>8.1f} KB")
     if external_links:
         print(f"Outbound links (not loaded with the page): {len(external_links)}")
         for url in sorted(external_links):
             print(f"  {url}")
-    print("Placeholders: " + (", ".join(f"{k} x{v}" for k, v in sorted(placeholder_total.items())) or "none"))
+    print(f"Links still to be filled on {RECRUIT_PAGE}: " + (", ".join(f"{k} x{v}" for k, v in sorted(placeholder_total.items())) or "none"))
     for n in notes:
         print(f"note: {n}")
     if args.release and total:

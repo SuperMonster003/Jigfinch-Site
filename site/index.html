@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jigfinch - Dependable Android apps</title>
-  <meta name="description" content="Jigfinch makes small, dependable Android apps: Jigfinch Alarm for schedules a weekly alarm can't handle, and Jigfinch Automations for routines you review before they run.">
+  <title>Jigfinch - Small, dependable Android apps</title>
+  <meta name="description" content="Jigfinch makes small Android apps without ads: Jigfinch Alarm for schedules a weekly alarm can't handle, the make-24 puzzle Jigfinch Fourge, and Jigfinch Automations.">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="assets/site.css">
@@ -17,6 +17,7 @@
       <nav class="site-nav" aria-label="Main">
         <ul>
           <li><a href="alarm/">Alarm</a></li>
+          <li><a href="fourge/">Fourge</a></li>
           <li><a href="automations/">Automations</a></li>
           <li><a href="consulting/">Consulting</a></li>
         </ul>
@@ -25,14 +26,19 @@
   </header>
 
   <main id="main">
-    <section class="hero hero-dark" aria-labelledby="title">
+    <section class="hero hero-dark hero-has-shots" aria-labelledby="title">
       <div class="wrap">
         <span class="eyebrow">Independent Android apps</span>
-        <h1 id="title">Dependable tools for the things your phone repeats.</h1>
-        <p class="lead">Jigfinch makes two Android apps: an alarm clock for schedules that don't fit a weekly grid, and an automation app where you describe a routine, review every step, and decide when it runs.</p>
+        <h1 id="title">Small, dependable Android apps.</h1>
+        <p class="lead">An alarm clock for schedules that don't fit a weekly grid, a make-24 number puzzle, and an automation app where you review every step before it runs. None of them shows ads.</p>
         <div class="actions">
-          <a class="button" href="alarm/">Meet Jigfinch Alarm</a>
-          <a href="automations/">See Jigfinch Automations</a>
+          <a class="button" href="#apps-title">See the three apps</a>
+          <a href="consulting/">Android automation consulting</a>
+        </div>
+        <div class="hero-shots">
+          <div class="phone shot-side"><img src="assets/screens/fourge-01-play.webp" alt="A Fourge puzzle in progress: the cards 1/5, 5 and 5 on the table, with subtract selected." width="540" height="960"></div>
+          <div class="phone shot-mid"><img src="assets/screens/alarm-screen-alarms.webp" alt="The alarm list in Jigfinch Alarm: the next ring at the top, then alarms that repeat every 3 days or on the last Friday of the month." width="480" height="853"></div>
+          <div class="phone shot-side"><img src="automations/media/archive-finished-reading-cover.jpg" alt="A frame from the prototype video of the routine Archive my finished reading, labeled as recorded on an emulator with our sample app." width="720" height="1280"></div>
         </div>
       </div>
     </section>
@@ -40,30 +46,36 @@
     <section class="section" aria-labelledby="apps-title">
       <div class="wrap">
         <h2 id="apps-title">The apps</h2>
-        <div class="grid grid-2">
-          <article class="card">
-            <div class="card-head">
-              <img src="assets/icon-alarm.png" alt="" width="52" height="52">
-              <div>
-                <h3>Jigfinch Alarm</h3>
-                <span class="status">In development</span>
-              </div>
+        <ul class="apps">
+          <li class="app app-alarm">
+            <div class="app-stage"><div class="phone"><img src="assets/screens/alarm-screen-alarms.webp" alt="The alarm list in Jigfinch Alarm: the next ring at the top, then alarms that repeat every 3 days or on the last Friday of the month." width="480" height="853"></div></div>
+            <img class="app-icon" src="assets/icon-alarm.png" alt="" width="64" height="64">
+            <div class="app-text">
+              <h3><a href="alarm/">Jigfinch Alarm</a> <span class="status">Closed test soon</span></h3>
+              <p>Set an alarm for the last Friday of the month or every 3 days, and see its next five rings before you save it. Free with no time limit; feature packs are one-time purchases.</p>
             </div>
-            <p>Set alarms for the last Friday of the month or every three days. Before you rely on a rule, see the next five times it will ring.</p>
-            <a class="more" href="alarm/">About Jigfinch Alarm</a>
-          </article>
-          <article class="card">
-            <div class="card-head">
-              <img src="assets/icon-automations.png" alt="" width="52" height="52">
-              <div>
-                <h3>Jigfinch Automations</h3>
-                <span class="status">Early testing</span>
-              </div>
+            <a class="app-go" href="alarm/">About Jigfinch Alarm</a>
+          </li>
+          <li class="app app-fourge">
+            <div class="app-stage"><div class="phone"><img src="assets/screens/fourge-01-play.webp" alt="A Fourge puzzle in progress: the cards 1/5, 5 and 5 on the table, with subtract selected." width="540" height="960"></div></div>
+            <img class="app-icon" src="assets/icon-fourge.png" alt="" width="64" height="64">
+            <div class="app-text">
+              <h3><a href="fourge/">Jigfinch Fourge</a> <span class="status">Closed test soon</span></h3>
+              <p>Merge four number cards with add, subtract, multiply and divide until one card reads 24. Levels, a daily puzzle, timed play, same-screen matches and a kids mode for ages 9 to 12.</p>
             </div>
-            <p>Run your repeat tasks on Android. Describe a routine, review the steps, and choose when it can run.</p>
-            <a class="more" href="automations/">See the three test routines</a>
-          </article>
-        </div>
+            <a class="app-go" href="fourge/">About Jigfinch Fourge</a>
+          </li>
+          <li class="app app-auto">
+            <div class="app-stage"><div class="phone"><img src="automations/media/archive-finished-reading-cover.jpg" alt="A frame from the prototype video of the routine Archive my finished reading, labeled as recorded on an emulator with our sample app." width="720" height="1280"></div></div>
+            <img class="app-icon" src="assets/icon-automations.png" alt="" width="64" height="64">
+            <div class="app-text">
+              <h3><a href="automations/">Jigfinch Automations</a> <span class="status">Prototype</span></h3>
+              <p>Describe a routine, review every step in plain language, and choose when it runs. Watch three prototype routines and tell us which one you would use.</p>
+            </div>
+            <a class="app-go" href="automations/">See the prototype videos</a>
+          </li>
+        </ul>
+        <p class="note">Jigfinch Alarm and Jigfinch Fourge are feature-complete. Both start a closed test on Google Play soon and will be available there after the test.</p>
       </div>
     </section>
 
@@ -73,15 +85,15 @@
         <div class="grid">
           <div>
             <h3>You can check it</h3>
-            <p class="intro">Every alarm rule shows its next dates. Every routine shows its steps in plain language before it runs.</p>
+            <p class="intro">An alarm rule lists its next five rings. A solved puzzle shows how many ways it has. A routine shows its steps in plain language before it runs.</p>
           </div>
           <div>
-            <h3>It runs what you approved</h3>
-            <p class="intro">A routine runs the steps you saved, on your phone, the same way every time. Nothing is improvised while it runs.</p>
+            <h3>Pay once, if at all</h3>
+            <p class="intro">Jigfinch Alarm and Jigfinch Fourge are free to download and play. Extra features are one-time purchases, never subscriptions.</p>
           </div>
           <div>
             <h3>No ads, no trackers</h3>
-            <p class="intro">Our apps carry no ads. This site loads no analytics, no third-party scripts and no remote fonts.</p>
+            <p class="intro">Our apps carry no ads. Jigfinch Alarm and Jigfinch Fourge don't ask for internet access, and this site loads no analytics, third-party scripts or remote fonts.</p>
           </div>
         </div>
       </div>
@@ -100,11 +112,10 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <section aria-labelledby="f-company">
-        <h2 id="f-company">Company</h2>
+      <section aria-labelledby="f-contact">
+        <h2 id="f-contact">Contact</h2>
         <address>
-          <span class="placeholder" data-placeholder="legal-name">[Legal business name]</span><br>
-          <span class="placeholder" data-placeholder="legal-address">[Registered business address]</span><br>
+          Jigfinch<br>
           <a href="mailto:hello@jigfinch.com">hello@jigfinch.com</a>
         </address>
       </section>
@@ -112,6 +123,7 @@
         <h2 id="f-products">Products</h2>
         <ul>
           <li><a href="alarm/">Jigfinch Alarm</a></li>
+          <li><a href="fourge/">Jigfinch Fourge</a></li>
           <li><a href="automations/">Jigfinch Automations</a></li>
           <li><a href="consulting/">Consulting</a></li>
         </ul>
@@ -120,6 +132,7 @@
         <h2 id="f-legal">Legal</h2>
         <ul>
           <li><a href="privacy/alarm/">Privacy policy: Jigfinch Alarm</a></li>
+          <li><a href="privacy/fourge/">Privacy policy: Jigfinch Fourge</a></li>
           <li><a href="privacy/website/">Privacy notice: this website</a></li>
           <li>&copy; 2026 Jigfinch</li>
         </ul>

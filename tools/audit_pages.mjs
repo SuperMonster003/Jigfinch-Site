@@ -2,12 +2,13 @@
 // Load every page of the site in headless Edge or Chrome and check what the browser actually does.
 //
 //   * serves site/ from a local server (optionally under a base path, like a github.io project site);
-//   * opens each page at a desktop (1366x900) and a mobile (390x844) viewport, plus the home page in dark mode;
+//   * opens each page at a desktop (1280x800) and a mobile (390x844) viewport, plus the home page
+//     (desktop and mobile) and the Automations page (mobile) in dark mode;
 //   * records every network request the page makes and fails on any request to another host,
 //     any failed or non-2xx subresource, console errors, uncaught exceptions and horizontal overflow;
 //   * saves a full-page screenshot of each view to --out.
 //
-// Usage: node tools/audit_pages.mjs [--out DIR] [--base-path /Jigfinch-Site/] [--browser PATH]
+// Usage: node tools/audit_pages.mjs [--out DIR] [--base-path /Jigfinch-Site/] [--browser PATH] [--only home,alarm/]
 // Needs Node 22+ (global WebSocket) and Microsoft Edge or Google Chrome. No npm packages.
 
 import { spawn } from "node:child_process";
@@ -30,10 +31,13 @@ let BASE = opt("--base-path", "/");
 if (!BASE.startsWith("/")) BASE = "/" + BASE;
 if (!BASE.endsWith("/")) BASE += "/";
 
-const PAGES = ["", "alarm/", "automations/", "consulting/", "consulting/resume/", "privacy/alarm/", "privacy/fourge/", "privacy/website/"];
+const ALL_PAGES = ["", "alarm/", "fourge/", "automations/", "consulting/", "consulting/resume/", "privacy/alarm/", "privacy/fourge/", "privacy/website/", "test/"];
 const EXTRA_PAGES = (opt("--pages", "") || "").split(",").map((s) => s.trim()).filter(Boolean);
+// --only a/,b/ audits just those pages (no dark-mode or missing-page views); "home" stands for the home page.
+const ONLY = (opt("--only", "") || "").split(",").map((s) => s.trim()).filter(Boolean).map((s) => (s === "home" ? "" : s));
+const PAGES = ONLY.length ? ONLY : ALL_PAGES;
 const VIEWS = [
-  { name: "desktop", width: 1366, height: 900, mobile: false },
+  { name: "desktop", width: 1280, height: 800, mobile: false },
   { name: "mobile", width: 390, height: 844, mobile: true },
 ];
 
@@ -207,11 +211,14 @@ async function main() {
     const cdp = new Cdp(browser.ws);
     await cdp.open();
     for (const page of [...PAGES, ...EXTRA_PAGES]) for (const view of VIEWS) results.push(await auditView(cdp, origin, page, view, false));
-    results.push(await auditView(cdp, origin, "", VIEWS[0], true));
-    results.push(await auditView(cdp, origin, "automations/", VIEWS[1], true));
-    results.push(await auditView(cdp, origin, "missing-page/", VIEWS[1], false));
-    const res404 = await fetch(origin + BASE + "missing-page/");
-    if (res404.status !== 404) results.at(-1).problems.push(`missing page returned HTTP ${res404.status}, expected 404`);
+    if (!ONLY.length) {
+      results.push(await auditView(cdp, origin, "", VIEWS[0], true));
+      results.push(await auditView(cdp, origin, "", VIEWS[1], true));
+      results.push(await auditView(cdp, origin, "automations/", VIEWS[1], true));
+      results.push(await auditView(cdp, origin, "missing-page/", VIEWS[1], false));
+      const res404 = await fetch(origin + BASE + "missing-page/");
+      if (res404.status !== 404) results.at(-1).problems.push(`missing page returned HTTP ${res404.status}, expected 404`);
+    }
     cdp.ws.close();
   } finally {
     browser.proc.kill();
